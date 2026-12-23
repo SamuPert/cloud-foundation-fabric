@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Firewall Rules",
+  "title": "Ingress Firewall Policy Rules",
   "type": "object",
   "additionalProperties": false,
   "patternProperties": {
@@ -40,6 +40,12 @@
         "security_profile_group": {
           "type": "string"
         },
+        "target_forwarding_rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "target_resources": {
           "type": "array",
           "items": {
@@ -57,6 +63,13 @@
           "items": {
             "type": "string"
           }
+        },
+        "target_type": {
+          "type": "string",
+          "enum": [
+            "INSTANCES",
+            "INTERNAL_MANAGED_LB"
+          ]
         },
         "tls_inspect": {
           "type": "boolean"
@@ -77,6 +90,16 @@
                 "type": "string"
               }
             },
+            "network_context": {
+              "type": "string",
+              "enum": [
+                "INTERNET",
+                "INTRA_VPC",
+                "NON_INTERNET",
+                "UNSPECIFIED",
+                "VPC_NETWORKS"
+              ]
+            },
             "region_codes": {
               "type": "array",
               "items": {
@@ -90,6 +113,12 @@
               }
             },
             "destination_ranges": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "source_networks": {
               "type": "array",
               "items": {
                 "type": "string"

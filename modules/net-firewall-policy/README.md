@@ -41,6 +41,7 @@ module "firewall-policy" {
     smtp = {
       priority = 900
       match = {
+        network_context    = "INTERNET"
         destination_ranges = ["0.0.0.0/0"]
         layer4_configs     = [{ protocol = "tcp", ports = ["25"] }]
       }
@@ -99,6 +100,7 @@ module "firewall-policy" {
     smtp = {
       priority = 900
       match = {
+        network_context    = "INTERNET"
         destination_ranges = ["0.0.0.0/0"]
         layer4_configs     = [{ protocol = "tcp", ports = ["25"] }]
       }
@@ -128,9 +130,22 @@ module "firewall-policy" {
         layer4_configs = [{ protocol = "tcp", ports = ["22"] }]
       }
     }
+    ilb = {
+      priority    = 1003
+      target_type = "INTERNAL_MANAGED_LB"
+      target_forwarding_rules = [
+        "projects/my-project/regions/europe-west8/forwardingRules/my-ilb"
+      ]
+      match = {
+        network_context = "VPC_NETWORKS"
+        source_networks = [module.vpc.self_link]
+        source_ranges   = ["10.0.0.0/8"]
+        layer4_configs  = [{ protocol = "tcp" }]
+      }
+    }
   }
 }
-# tftest modules=2 resources=11 inventory=global-net.yaml
+# tftest modules=2 resources=12 inventory=global-net.yaml
 
 ```
 
@@ -155,6 +170,7 @@ module "firewall-policy" {
     smtp = {
       priority = 900
       match = {
+        network_context    = "INTERNET"
         destination_ranges = ["0.0.0.0/0"]
         layer4_configs     = [{ protocol = "tcp", ports = ["25"] }]
       }
@@ -285,19 +301,23 @@ gke-nodes-range:
 smtp:
   priority: 900
   match:
+   network_context: INTERNET
    destination_ranges:
    - rfc1918
    layer4_configs:
    - protocol: tcp
      ports:
      - 25
-# tftest-file id=egress path=configs/egress.yaml schema=firewall-policy-rules.schema.json
+# tftest-file id=egress path=configs/egress.yaml schema=firewall-policy-egress-rules.schema.json
 ```
 
 ```yaml
 icmp:
   priority: 1000
   match:
+   network_context: VPC_NETWORKS
+   source_networks:
+   - projects/my-project/global/networks/my-vpc
    source_ranges:
    - 10.0.0.0/8
    layer4_configs:
@@ -319,35 +339,7 @@ issue-1995:
       ports:
       - 1-65535
     - protocol: icmp
-# tftest-file id=ingress path=configs/ingress.yaml schema=firewall-policy-rules.schema.json
-```
-
-```yaml
-icmp:
-  priority: 1000
-  match:
-   source_ranges:
-   - 10.0.0.0/8
-   layer4_configs:
-   - protocol: icmp
-issue-1995:
-  priority: 10020
-  description: Allow intra-cluster communication required by k8s networking model
-  enable_logging: true
-  target_service_accounts:
-  - sa-gke-cluster@burner-project.iam.gserviceaccount.com
-  match:
-    source_ranges:
-    - gke-nodes-range
-    layer4_configs:
-    - protocol: tcp
-      ports:
-      - 1-65535
-    - protocol: udp
-      ports:
-      - 1-65535
-    - protocol: icmp
-# tftest-file id=ingress path=configs/ingress.yaml schema=firewall-policy-rules.schema.json
+# tftest-file id=ingress path=configs/ingress.yaml schema=firewall-policy-ingress-rules.schema.json
 ```
 
 You might need to reference external security profile groups in your firewall rules, using their Terraform ids. For example, `//networksecurity.googleapis.com/${google_network_security_security_profile_group.security_profile_group.id}`. To do so, list your security profile groups in the `security_profile_group_ids` map variable. Then reference them by key from your factories.
@@ -454,11 +446,15 @@ rule-name:
   disabled:
   enable_logging:
   security_profile_group: # Not for Regional policies
+  target_forwarding_rules: [] # Network policies only, Ingress only
   target_service_accounts: []
   target_tags: []
   target_resources: [] # For Hierarchical policies only
+  target_type: # Network policies only, Ingress only ('INSTANCES' or 'INTERNAL_MANAGED_LB')
   tls_inspect: # Not for Regional policies
   match:
+    network_context: # Ingress: 'INTERNET', 'INTRA_VPC', 'NON_INTERNET', 'UNSPECIFIED', 'VPC_NETWORKS'; Egress: 'INTERNET', 'NON_INTERNET', 'UNSPECIFIED'
+    source_networks: [] # Ingress only (when network_context is 'VPC_NETWORKS')
     source_ranges: []
     destination_ranges: []
     source_tags: [] # Not for Hierarchical policies
@@ -485,7 +481,9 @@ The tables below provide a complete reference for these dynamic mappings.
 | :--- | :--- |
 | `address_groups` | `src_address_groups` |
 | `fqdns` | `src_fqdns` |
+| `network_context` | `src_network_context` |
 | `region_codes` | `src_region_codes` |
+| `source_networks` | `src_networks` |
 | `source_tags` | `src_secure_tags` |
 | `threat_intelligences` | `src_threat_intelligences` |
 
@@ -497,6 +495,7 @@ The tables below provide a complete reference for these dynamic mappings.
 | :--- | :--- |
 | `address_groups` | `dest_address_groups` |
 | `fqdns` | `dest_fqdns` |
+| `network_context` | `dest_network_context` |
 | `region_codes` | `dest_region_codes` |
 | `threat_intelligences` | `dest_threat_intelligences` |
 
@@ -512,19 +511,19 @@ The following variable is defined at the top level of the rule (not within the `
 
 | name | description | type | required | default |
 |---|---|:---:|:---:|:---:|
-| [name](variables.tf#L202) | Policy name. | <code>string</code> | ✓ |  |
-| [parent_id](variables.tf#L208) | Parent node where the policy will be created, `folders/nnn` or `organizations/nnn` for hierarchical policy, project id for a network policy. | <code>string</code> | ✓ |  |
+| [name](variables.tf#L255) | Policy name. | <code>string</code> | ✓ |  |
+| [parent_id](variables.tf#L261) | Parent node where the policy will be created, `folders/nnn` or `organizations/nnn` for hierarchical policy, project id for a network policy. | <code>string</code> | ✓ |  |
 | [attachments](variables.tf#L17) | Ids of the resources to which this policy will be attached, in descriptive name => self link format. Specify folders or organization for hierarchical policy, VPCs for network policy. Manage each association from one side only, either here or via the target module (`firewall_policy` in `organization` and `folder`, `firewall_policy_associations` in `net-vpc`), never both. | <code>map&#40;string&#41;</code> |  | <code>&#123;&#125;</code> |
 | [context](variables.tf#L24) | Context-specific interpolations. | <code>object&#40;&#123;&#8230;&#125;&#41;</code> |  | <code>&#123;&#125;</code> |
 | [description](variables.tf#L45) | Policy description. | <code>string</code> |  | <code>null</code> |
 | [egress_mirroring_rules](variables.tf#L51) | List of egress packet mirroring rule definitions, action can be 'mirror', 'do_not_mirror', or 'goto_next'. | <code>map&#40;object&#40;&#123;&#8230;&#125;&#41;&#41;</code> |  | <code>&#123;&#125;</code> |
 | [egress_rules](variables.tf#L82) | List of egress rule definitions, action can be 'allow', 'deny', 'goto_next' or 'apply_security_profile_group'. The match.layer4configs map is in protocol => optional [ports] format. | <code>map&#40;object&#40;&#123;&#8230;&#125;&#41;&#41;</code> |  | <code>&#123;&#125;</code> |
-| [factories_config](variables.tf#L120) | Paths to folders for the optional factories. | <code>object&#40;&#123;&#8230;&#125;&#41;</code> |  | <code>&#123;&#125;</code> |
-| [ingress_mirroring_rules](variables.tf#L133) | List of ingress packet mirroring rule definitions, action can be 'mirror', 'do_not_mirror', or 'goto_next'. | <code>map&#40;object&#40;&#123;&#8230;&#125;&#41;&#41;</code> |  | <code>&#123;&#125;</code> |
-| [ingress_rules](variables.tf#L164) | List of ingress rule definitions, action can be 'allow', 'deny', 'goto_next' or 'apply_security_profile_group'. | <code>map&#40;object&#40;&#123;&#8230;&#125;&#41;&#41;</code> |  | <code>&#123;&#125;</code> |
-| [region](variables.tf#L214) | Policy region. Leave null for hierarchical policy, set to 'global' for a global network policy. | <code>string</code> |  | <code>null</code> |
-| [security_profile_group_ids](variables.tf#L220) | The optional security groups ids to be referenced in factories. | <code>map&#40;string&#41;</code> |  | <code>&#123;&#125;</code> |
-| [tag_bindings](variables.tf#L227) | Tag bindings for this firewall policy, in key => tag value id format. | <code>map&#40;string&#41;</code> |  | <code>&#123;&#125;</code> |
+| [factories_config](variables.tf#L131) | Paths to folders for the optional factories. | <code>object&#40;&#123;&#8230;&#125;&#41;</code> |  | <code>&#123;&#125;</code> |
+| [ingress_mirroring_rules](variables.tf#L144) | List of ingress packet mirroring rule definitions, action can be 'mirror', 'do_not_mirror', or 'goto_next'. | <code>map&#40;object&#40;&#123;&#8230;&#125;&#41;&#41;</code> |  | <code>&#123;&#125;</code> |
+| [ingress_rules](variables.tf#L175) | List of ingress rule definitions, action can be 'allow', 'deny', 'goto_next' or 'apply_security_profile_group'. | <code>map&#40;object&#40;&#123;&#8230;&#125;&#41;&#41;</code> |  | <code>&#123;&#125;</code> |
+| [region](variables.tf#L267) | Policy region. Leave null for hierarchical policy, set to 'global' for a global network policy. | <code>string</code> |  | <code>null</code> |
+| [security_profile_group_ids](variables.tf#L273) | The optional security groups ids to be referenced in factories. | <code>map&#40;string&#41;</code> |  | <code>&#123;&#125;</code> |
+| [tag_bindings](variables.tf#L280) | Tag bindings for this firewall policy, in key => tag value id format. | <code>map&#40;string&#41;</code> |  | <code>&#123;&#125;</code> |
 
 ## Outputs
 

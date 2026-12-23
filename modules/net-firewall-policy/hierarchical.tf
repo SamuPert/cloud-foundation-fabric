@@ -87,6 +87,11 @@ resource "google_compute_firewall_policy_rule" "hierarchical" {
       ? local.rules[each.key].match.fqdns
       : null
     )
+    dest_network_context = (
+      local.rules[each.key].direction == "EGRESS"
+      ? local.rules[each.key].match.network_context
+      : null
+    )
     dest_region_codes = (
       local.rules[each.key].direction == "EGRESS"
       ? local.rules[each.key].match.region_codes
@@ -105,6 +110,20 @@ resource "google_compute_firewall_policy_rule" "hierarchical" {
     src_fqdns = (
       local.rules[each.key].direction == "INGRESS"
       ? local.rules[each.key].match.fqdns
+      : null
+    )
+    src_network_context = (
+      local.rules[each.key].direction == "INGRESS"
+      ? local.rules[each.key].match.network_context
+      : null
+    )
+    src_networks = (
+      local.rules[each.key].direction == "INGRESS" &&
+      local.rules[each.key].match.source_networks != null
+      ? [
+        for n in local.rules[each.key].match.source_networks :
+        lookup(local.ctx.networks, n, n)
+      ]
       : null
     )
     src_region_codes = (

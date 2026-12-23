@@ -50,13 +50,16 @@ locals {
       disabled                = lookup(v, "disabled", false)
       enable_logging          = lookup(v, "enable_logging", null)
       security_profile_group  = lookup(v, "security_profile_group", null)
+      target_forwarding_rules = null
       target_resources        = lookup(v, "target_resources", null)
       target_service_accounts = lookup(v, "target_service_accounts", null)
       target_tags             = lookup(v, "target_tags", null)
+      target_type             = null
       tls_inspect             = lookup(v, "tls_inspect", null)
       match = {
         address_groups       = lookup(v.match, "address_groups", null)
         fqdns                = lookup(v.match, "fqdns", null)
+        network_context      = lookup(v.match, "network_context", null)
         region_codes         = lookup(v.match, "region_codes", null)
         threat_intelligences = lookup(v.match, "threat_intelligences", null)
         destination_ranges = (
@@ -67,6 +70,7 @@ locals {
             try(local.factory_cidrs[r], r)
           ])
         )
+        source_networks = null
         source_ranges = (
           lookup(v.match, "source_ranges", null) == null
           ? null
@@ -97,13 +101,16 @@ locals {
       disabled                = lookup(v, "disabled", false)
       enable_logging          = lookup(v, "enable_logging", null)
       security_profile_group  = lookup(v, "security_profile_group", null)
+      target_forwarding_rules = lookup(v, "target_forwarding_rules", null)
       target_resources        = lookup(v, "target_resources", null)
       target_service_accounts = lookup(v, "target_service_accounts", null)
       target_tags             = lookup(v, "target_tags", null)
+      target_type             = lookup(v, "target_type", null)
       tls_inspect             = lookup(v, "tls_inspect", null)
       match = {
         address_groups       = lookup(v.match, "address_groups", null)
         fqdns                = lookup(v.match, "fqdns", null)
+        network_context      = lookup(v.match, "network_context", null)
         region_codes         = lookup(v.match, "region_codes", null)
         threat_intelligences = lookup(v.match, "threat_intelligences", null)
         destination_ranges = (
@@ -114,6 +121,7 @@ locals {
             try(local.factory_cidrs[r], r)
           ])
         )
+        source_networks = lookup(v.match, "source_networks", null)
         source_ranges = (
           lookup(v.match, "source_ranges", null) == null
           ? null

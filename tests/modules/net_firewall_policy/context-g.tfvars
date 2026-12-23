@@ -45,6 +45,7 @@ egress_rules = {
     security_profile_group  = "$security_profile_groups:test"
     target_service_accounts = ["$iam_principals:test"]
     match = {
+      network_context    = "NON_INTERNET"
       destination_ranges = ["$cidr_ranges_sets:rfc1918", "10.0.0.1/32", "$cidr_ranges:test", "10.0.0.0/8"]
       layer4_configs     = [{ protocol = "tcp", ports = ["25"] }]
       source_tags        = ["$tag_values:test"]
@@ -58,8 +59,22 @@ ingress_rules = {
     target_resources = ["$networks:test"]
     target_tags      = ["$tag_values:test"]
     match = {
-      source_ranges  = ["$cidr_ranges_sets:rfc1918", "10.0.0.1/32", "$cidr_ranges:test", "10.0.0.0/8"]
-      layer4_configs = [{ protocol = "icmp" }]
+      network_context = "VPC_NETWORKS"
+      source_networks = ["$networks:test"]
+      source_ranges   = ["$cidr_ranges_sets:rfc1918", "10.0.0.1/32", "$cidr_ranges:test", "10.0.0.0/8"]
+      layer4_configs  = [{ protocol = "icmp" }]
+    }
+  }
+  ilb = {
+    priority    = 1100
+    target_type = "INTERNAL_MANAGED_LB"
+    target_forwarding_rules = [
+      "projects/foo-test-0/regions/europe-west8/forwardingRules/my-ilb"
+    ]
+    match = {
+      network_context = "INTRA_VPC"
+      source_ranges   = ["$cidr_ranges:rfc1918-10"]
+      layer4_configs  = [{ protocol = "tcp" }]
     }
   }
 }

@@ -27,11 +27,11 @@
       "description": "The region of the firewall policy. Use 'global' for global network policy, or omit for hierarchical policy."
     },
     "ingress_rules": {
-      "$ref": "#/$defs/rules",
+      "$ref": "#/$defs/ingress_rules",
       "description": "A map of ingress firewall rules."
     },
     "egress_rules": {
-      "$ref": "#/$defs/rules",
+      "$ref": "#/$defs/egress_rules",
       "description": "A map of egress firewall rules."
     },
     "tag_bindings": {
@@ -46,17 +46,27 @@
     }
   },
   "$defs": {
-    "rules": {
-      "title": "Firewall Rules",
+    "egress_rules": {
+      "title": "Egress Firewall Rules",
       "type": "object",
       "additionalProperties": false,
       "patternProperties": {
         "^[a-z0-9_-]+$": {
-          "$ref": "#/$defs/rule"
+          "$ref": "#/$defs/egress_rule"
         }
       }
     },
-    "rule": {
+    "ingress_rules": {
+      "title": "Ingress Firewall Rules",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z0-9_-]+$": {
+          "$ref": "#/$defs/ingress_rule"
+        }
+      }
+    },
+    "egress_rule": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -136,7 +146,161 @@
                 "type": "string"
               }
             },
+            "network_context": {
+              "type": "string",
+              "enum": [
+                "INTERNET",
+                "NON_INTERNET",
+                "UNSPECIFIED"
+              ]
+            },
             "destination_ranges": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "source_ranges": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "source_tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "layer4_configs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "protocol": {
+                    "type": "string"
+                  },
+                  "ports": {
+                    "type": "array"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ingress_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "priority"
+      ],
+      "properties": {
+        "priority": {
+          "type": "number"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "deny",
+            "goto_next",
+            "apply_security_profile_group"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "enable_logging": {
+          "type": "boolean"
+        },
+        "security_profile_group": {
+          "type": "string"
+        },
+        "target_forwarding_rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "target_resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "target_service_accounts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "target_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "target_type": {
+          "type": "string",
+          "enum": [
+            "INSTANCES",
+            "INTERNAL_MANAGED_LB"
+          ]
+        },
+        "tls_inspect": {
+          "type": "boolean"
+        },
+        "match": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "address_groups": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "fqdns": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "region_codes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "threat_intelligences": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "destination_ranges": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "network_context": {
+              "type": "string",
+              "enum": [
+                "INTERNET",
+                "INTRA_VPC",
+                "NON_INTERNET",
+                "UNSPECIFIED",
+                "VPC_NETWORKS"
+              ]
+            },
+            "source_networks": {
               "type": "array",
               "items": {
                 "type": "string"

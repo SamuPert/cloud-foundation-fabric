@@ -95,6 +95,7 @@ variable "egress_rules" {
     match = object({
       address_groups       = optional(list(string))
       fqdns                = optional(list(string))
+      network_context      = optional(string)
       region_codes         = optional(list(string))
       threat_intelligences = optional(list(string))
       destination_ranges   = optional(list(string))
@@ -114,6 +115,16 @@ variable "egress_rules" {
       contains(["allow", "deny", "goto_next", "apply_security_profile_group"], v.action)
     ])
     error_message = "Action can only be one of 'allow', 'deny', 'goto_next' or 'apply_security_profile_group'."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.egress_rules :
+      v.match.network_context == null ? true : contains(
+        ["INTERNET", "NON_INTERNET", "UNSPECIFIED"],
+        v.match.network_context
+      )
+    ])
+    error_message = "Network context for egress rules can only be one of 'INTERNET', 'NON_INTERNET' or 'UNSPECIFIED'."
   }
 }
 
@@ -170,16 +181,20 @@ variable "ingress_rules" {
     disabled                = optional(bool, false)
     enable_logging          = optional(bool)
     security_profile_group  = optional(string)
+    target_forwarding_rules = optional(list(string))
     target_resources        = optional(list(string))
     target_service_accounts = optional(list(string))
     target_tags             = optional(list(string))
+    target_type             = optional(string)
     tls_inspect             = optional(bool, null)
     match = object({
       address_groups       = optional(list(string))
       fqdns                = optional(list(string))
+      network_context      = optional(string)
       region_codes         = optional(list(string))
       threat_intelligences = optional(list(string))
       destination_ranges   = optional(list(string))
+      source_networks      = optional(list(string))
       source_ranges        = optional(list(string))
       source_tags          = optional(list(string))
       layer4_configs = optional(list(object({
@@ -196,6 +211,44 @@ variable "ingress_rules" {
       contains(["allow", "deny", "goto_next", "apply_security_profile_group"], v.action)
     ])
     error_message = "Action can only be one of 'allow', 'deny', 'goto_next' or 'apply_security_profile_group'."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.ingress_rules :
+      v.match.network_context == null ? true : contains(
+        ["INTERNET", "INTRA_VPC", "NON_INTERNET", "UNSPECIFIED", "VPC_NETWORKS"],
+        v.match.network_context
+      )
+    ])
+    error_message = "Network context for ingress rules can only be one of 'INTERNET', 'INTRA_VPC', 'NON_INTERNET', 'UNSPECIFIED' or 'VPC_NETWORKS'."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.ingress_rules :
+      v.match.source_networks == null ? true : (
+        v.match.network_context == "VPC_NETWORKS"
+      )
+    ])
+    error_message = "Source networks can only be set when network_context is 'VPC_NETWORKS'."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.ingress_rules :
+      v.target_type == null ? true : contains(
+        ["INSTANCES", "INTERNAL_MANAGED_LB"],
+        v.target_type
+      )
+    ])
+    error_message = "Target type can only be one of 'INSTANCES' or 'INTERNAL_MANAGED_LB'."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.ingress_rules :
+      v.target_forwarding_rules == null ? true : (
+        v.target_type == "INTERNAL_MANAGED_LB"
+      )
+    ])
+    error_message = "Target forwarding rules can only be set when target_type is 'INTERNAL_MANAGED_LB'."
   }
 }
 

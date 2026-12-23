@@ -1,10 +1,10 @@
-# Copyright 2023 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#      http://www.apache.org/licenses/LICENSE-2.0
+#     https://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -14,14 +14,19 @@
 
 values:
   module.firewall-policy.google_compute_firewall_policy.hierarchical[0]:
+    deletion_policy: DELETE
     description: null
     parent: folders/1234567890
     short_name: test-1
+    timeouts: null
   module.firewall-policy.google_compute_firewall_policy_association.hierarchical["test"]:
     attachment_target: folders/4567890123
+    deletion_policy: DELETE
     name: test-1-test
+    timeouts: null
   module.firewall-policy.google_compute_firewall_policy_rule.hierarchical["egress/smtp"]:
     action: deny
+    deletion_policy: DELETE
     description: null
     direction: EGRESS
     disabled: false
@@ -31,6 +36,7 @@ values:
       dest_fqdns: null
       dest_ip_ranges:
       - 0.0.0.0/0
+      dest_network_context: INTERNET
       dest_region_codes: null
       dest_threat_intelligences: null
       layer4_configs:
@@ -40,13 +46,20 @@ values:
       src_address_groups: null
       src_fqdns: null
       src_ip_ranges: null
+      src_networks: null
       src_region_codes: null
+      src_secure_tags: []
       src_threat_intelligences: null
     priority: 900
+    security_profile_group: null
     target_resources: null
+    target_secure_tags: []
     target_service_accounts: null
+    timeouts: null
+    tls_inspect: null
   module.firewall-policy.google_compute_firewall_policy_rule.hierarchical["ingress/icmp"]:
     action: allow
+    deletion_policy: DELETE
     description: null
     direction: INGRESS
     disabled: false
@@ -64,13 +77,20 @@ values:
       src_fqdns: null
       src_ip_ranges:
       - 0.0.0.0/0
+      src_networks: null
       src_region_codes: null
+      src_secure_tags: []
       src_threat_intelligences: null
     priority: 1000
+    security_profile_group: null
     target_resources: null
+    target_secure_tags: []
     target_service_accounts: null
+    timeouts: null
+    tls_inspect: null
   module.firewall-policy.google_compute_firewall_policy_rule.hierarchical["ingress/mgmt"]:
     action: allow
+    deletion_policy: DELETE
     description: null
     direction: INGRESS
     disabled: false
@@ -88,13 +108,20 @@ values:
       src_fqdns: null
       src_ip_ranges:
       - 10.1.1.0/24
+      src_networks: null
       src_region_codes: null
+      src_secure_tags: []
       src_threat_intelligences: null
     priority: 1001
+    security_profile_group: null
     target_resources: null
+    target_secure_tags: []
     target_service_accounts: null
+    timeouts: null
+    tls_inspect: null
   module.firewall-policy.google_compute_firewall_policy_rule.hierarchical["ingress/ssh"]:
     action: allow
+    deletion_policy: DELETE
     description: null
     direction: INGRESS
     disabled: false
@@ -113,13 +140,24 @@ values:
       src_fqdns: null
       src_ip_ranges:
       - 10.0.0.0/8
+      src_networks: null
       src_region_codes: null
+      src_secure_tags:
+      - name: tagValues/123456
       src_threat_intelligences: null
     priority: 1002
+    security_profile_group: null
     target_resources: null
+    target_secure_tags: []
     target_service_accounts: null
+    timeouts: null
+    tls_inspect: null
 
 counts:
   google_compute_firewall_policy: 1
   google_compute_firewall_policy_association: 1
   google_compute_firewall_policy_rule: 4
+  modules: 1
+  resources: 6
+
+outputs: {}

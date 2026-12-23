@@ -45,6 +45,7 @@ values:
       - 192.168.0.0/24
       - 10.0.0.1/32
       - 8.8.8.8
+      dest_network_context: NON_INTERNET
       dest_region_codes: null
       dest_threat_intelligences: null
       layer4_configs:
@@ -95,7 +96,9 @@ values:
       - 192.168.0.0/24
       - 10.0.0.1/32
       - 8.8.8.8
-      src_networks: null
+      src_network_context: VPC_NETWORKS
+      src_networks:
+      - projects/foo-dev-net-spoke-0/global/networks/dev-spoke-0
       src_region_codes: null
       src_secure_tags: []
       src_threat_intelligences: null
@@ -110,6 +113,44 @@ values:
     target_service_accounts: null
     timeouts: null
     tls_inspect: null
+  google_compute_region_network_firewall_policy_rule.net_regional["ingress/ilb"]:
+    action: allow
+    deletion_policy: DELETE
+    description: null
+    direction: INGRESS
+    disabled: false
+    enable_logging: null
+    firewall_policy: test-1
+    match:
+    - dest_address_groups: null
+      dest_fqdns: null
+      dest_ip_ranges: null
+      dest_region_codes: null
+      dest_threat_intelligences: null
+      layer4_configs:
+      - ip_protocol: tcp
+        ports: null
+      src_address_groups: null
+      src_fqdns: null
+      src_ip_ranges:
+      - 10.0.0.0/8
+      src_network_context: INTRA_VPC
+      src_networks: null
+      src_region_codes: null
+      src_secure_tags: []
+      src_threat_intelligences: null
+    priority: 1100
+    project: foo-test-0
+    region: europe-west8
+    rule_name: ilb
+    security_profile_group: null
+    target_forwarding_rules:
+    - projects/foo-test-0/regions/europe-west8/forwardingRules/my-ilb
+    target_secure_tags: []
+    target_service_accounts: null
+    target_type: INTERNAL_MANAGED_LB
+    timeouts: null
+    tls_inspect: null
   google_tags_location_tag_binding.binding["test"]:
     deletion_policy: DELETE
     location: europe-west8
@@ -119,10 +160,10 @@ values:
 counts:
   google_compute_region_network_firewall_policy: 1
   google_compute_region_network_firewall_policy_association: 1
-  google_compute_region_network_firewall_policy_rule: 2
+  google_compute_region_network_firewall_policy_rule: 3
   google_tags_location_tag_binding: 1
   modules: 0
-  resources: 5
+  resources: 6
 
 outputs:
   id: __missing__

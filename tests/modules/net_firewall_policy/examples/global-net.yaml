@@ -38,6 +38,7 @@ values:
       dest_fqdns: null
       dest_ip_ranges:
       - 0.0.0.0/0
+      dest_network_context: INTERNET
       dest_region_codes: null
       dest_threat_intelligences: null
       layer4_configs:
@@ -92,6 +93,42 @@ values:
     target_forwarding_rules: null
     target_secure_tags: []
     target_service_accounts: null
+    timeouts: null
+    tls_inspect: null
+  module.firewall-policy.google_compute_network_firewall_policy_rule.net_global["ingress/ilb"]:
+    action: allow
+    deletion_policy: DELETE
+    description: null
+    direction: INGRESS
+    disabled: false
+    enable_logging: null
+    firewall_policy: test-1
+    match:
+    - dest_address_groups: null
+      dest_fqdns: null
+      dest_ip_ranges: null
+      dest_region_codes: null
+      dest_threat_intelligences: null
+      layer4_configs:
+      - ip_protocol: tcp
+        ports: null
+      src_address_groups: null
+      src_fqdns: null
+      src_ip_ranges:
+      - 10.0.0.0/8
+      src_network_context: VPC_NETWORKS
+      src_region_codes: null
+      src_secure_tags: []
+      src_threat_intelligences: null
+    priority: 1003
+    project: my-project
+    rule_name: ilb
+    security_profile_group: null
+    target_forwarding_rules:
+    - projects/my-project/regions/europe-west8/forwardingRules/my-ilb
+    target_secure_tags: []
+    target_service_accounts: null
+    target_type: INTERNAL_MANAGED_LB
     timeouts: null
     tls_inspect: null
   module.firewall-policy.google_compute_network_firewall_policy_rule.net_global["ingress/mgmt"]:
@@ -232,10 +269,10 @@ counts:
   google_compute_network: 1
   google_compute_network_firewall_policy: 1
   google_compute_network_firewall_policy_association: 1
-  google_compute_network_firewall_policy_rule: 4
+  google_compute_network_firewall_policy_rule: 5
   google_compute_route: 3
   google_tags_location_tag_binding: 1
   modules: 2
-  resources: 11
+  resources: 12
 
 outputs: {}

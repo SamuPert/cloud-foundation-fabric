@@ -65,11 +65,21 @@ resource "google_compute_region_network_firewall_policy_rule" "net_regional" {
   disabled        = local.rules[each.key].disabled
   enable_logging  = local.rules[each.key].enable_logging
   priority        = local.rules[each.key].priority
+  target_forwarding_rules = (
+    local.rules[each.key].direction == "INGRESS"
+    ? local.rules[each.key].target_forwarding_rules
+    : null
+  )
   target_service_accounts = (
     local.rules[each.key].target_service_accounts == null ? null : [
       for n in local.rules[each.key].target_service_accounts :
       lookup(local.ctx.iam_principals, n, n)
     ]
+  )
+  target_type = (
+    local.rules[each.key].direction == "INGRESS"
+    ? local.rules[each.key].target_type
+    : null
   )
   match {
     dest_ip_ranges = (
@@ -100,6 +110,11 @@ resource "google_compute_region_network_firewall_policy_rule" "net_regional" {
       ? local.rules[each.key].match.fqdns
       : null
     )
+    dest_network_context = (
+      local.rules[each.key].direction == "EGRESS"
+      ? local.rules[each.key].match.network_context
+      : null
+    )
     dest_region_codes = (
       local.rules[each.key].direction == "EGRESS"
       ? local.rules[each.key].match.region_codes
@@ -118,6 +133,20 @@ resource "google_compute_region_network_firewall_policy_rule" "net_regional" {
     src_fqdns = (
       local.rules[each.key].direction == "INGRESS"
       ? local.rules[each.key].match.fqdns
+      : null
+    )
+    src_network_context = (
+      local.rules[each.key].direction == "INGRESS"
+      ? local.rules[each.key].match.network_context
+      : null
+    )
+    src_networks = (
+      local.rules[each.key].direction == "INGRESS" &&
+      local.rules[each.key].match.source_networks != null
+      ? [
+        for n in local.rules[each.key].match.source_networks :
+        lookup(local.ctx.networks, n, n)
+      ]
       : null
     )
     src_region_codes = (

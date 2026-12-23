@@ -43,6 +43,7 @@ egress_rules = {
     action                 = "apply_security_profile_group"
     security_profile_group = "$security_profile_groups:test"
     match = {
+      network_context    = "INTERNET"
       destination_ranges = ["$cidr_ranges_sets:rfc1918", "10.0.0.1/32", "$cidr_ranges:test", "10.0.0.0/8"]
       layer4_configs     = [{ protocol = "tcp", ports = ["25"] }]
     }
@@ -55,8 +56,10 @@ ingress_rules = {
     target_resources        = ["$networks:test"]
     target_service_accounts = ["$iam_principals:test"]
     match = {
-      source_ranges  = ["$cidr_ranges_sets:rfc1918", "10.0.0.1/32", "$cidr_ranges:test", "10.0.0.0/8"]
-      layer4_configs = [{ protocol = "icmp" }]
+      network_context = "VPC_NETWORKS"
+      source_networks = ["$networks:test"]
+      source_ranges   = ["$cidr_ranges_sets:rfc1918", "10.0.0.1/32", "$cidr_ranges:test", "10.0.0.0/8"]
+      layer4_configs  = [{ protocol = "icmp" }]
     }
   }
 }

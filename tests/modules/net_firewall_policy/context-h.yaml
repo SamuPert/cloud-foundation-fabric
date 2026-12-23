@@ -1,10 +1,10 @@
-# Copyright 2025 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#      http://www.apache.org/licenses/LICENSE-2.0
+#     https://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -14,16 +14,19 @@
 
 values:
   google_compute_firewall_policy.hierarchical[0]:
+    deletion_policy: DELETE
     description: null
     parent: folders/1234567890
     short_name: test-1
     timeouts: null
   google_compute_firewall_policy_association.hierarchical["test"]:
     attachment_target: folders/1234567890
+    deletion_policy: DELETE
     name: test-1-test
     timeouts: null
   google_compute_firewall_policy_rule.hierarchical["egress/smtp"]:
     action: apply_security_profile_group
+    deletion_policy: DELETE
     description: null
     direction: EGRESS
     disabled: false
@@ -37,6 +40,7 @@ values:
       - 192.168.0.0/24
       - 10.0.0.1/32
       - 8.8.8.8
+      dest_network_context: INTERNET
       dest_region_codes: null
       dest_threat_intelligences: null
       layer4_configs:
@@ -46,6 +50,7 @@ values:
       src_address_groups: null
       src_fqdns: null
       src_ip_ranges: null
+      src_networks: null
       src_region_codes: null
       src_secure_tags: []
       src_threat_intelligences: null
@@ -58,6 +63,7 @@ values:
     tls_inspect: null
   google_compute_firewall_policy_rule.hierarchical["ingress/icmp"]:
     action: allow
+    deletion_policy: DELETE
     description: null
     direction: INGRESS
     disabled: false
@@ -79,6 +85,9 @@ values:
       - 192.168.0.0/24
       - 10.0.0.1/32
       - 8.8.8.8
+      src_network_context: VPC_NETWORKS
+      src_networks:
+      - projects/foo-dev-net-spoke-0/global/networks/dev-spoke-0
       src_region_codes: null
       src_secure_tags: []
       src_threat_intelligences: null
@@ -98,3 +107,6 @@ counts:
   google_compute_firewall_policy_rule: 2
   modules: 0
   resources: 4
+
+outputs:
+  id: __missing__

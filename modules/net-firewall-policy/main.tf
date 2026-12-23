@@ -17,11 +17,22 @@
 locals {
   _rules_egress = {
     for name, rule in merge(var.egress_rules) :
-    "egress/${name}" => merge(rule, { name = name, direction = "EGRESS" })
+    "egress/${name}" => merge(rule, {
+      name                    = name
+      direction               = "EGRESS"
+      target_forwarding_rules = null
+      target_type             = null
+      match = merge(rule.match, {
+        source_networks = null
+      })
+    })
   }
   _rules_ingress = {
     for name, rule in merge(var.ingress_rules) :
-    "ingress/${name}" => merge(rule, { name = name, direction = "INGRESS" })
+    "ingress/${name}" => merge(rule, {
+      name      = name
+      direction = "INGRESS"
+    })
   }
   _mirroring_rules_egress = {
     for name, rule in merge(var.egress_mirroring_rules) :

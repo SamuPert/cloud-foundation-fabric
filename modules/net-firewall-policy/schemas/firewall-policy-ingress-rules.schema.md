@@ -1,4 +1,4 @@
-# Firewall Rules
+# Ingress Firewall Policy Rules
 
 <!-- markdownlint-disable MD036 -->
 
@@ -19,12 +19,16 @@
   - **disabled**: *boolean*
   - **enable_logging**: *boolean*
   - **security_profile_group**: *string*
+  - **target_forwarding_rules**: *array*
+    - items: *string*
   - **target_resources**: *array*
     - items: *string*
   - **target_service_accounts**: *array*
     - items: *string*
   - **target_tags**: *array*
     - items: *string*
+  - **target_type**: *string*
+    <br>*enum: ['INSTANCES', 'INTERNAL_MANAGED_LB']*
   - **tls_inspect**: *boolean*
   - **match**: *object*
     <br>*additional properties: false*
@@ -32,11 +36,15 @@
       - items: *string*
     - **fqdns**: *array*
       - items: *string*
+    - **network_context**: *string*
+      <br>*enum: ['INTERNET', 'INTRA_VPC', 'NON_INTERNET', 'UNSPECIFIED', 'VPC_NETWORKS']*
     - **region_codes**: *array*
       - items: *string*
     - **threat_intelligences**: *array*
       - items: *string*
     - **destination_ranges**: *array*
+      - items: *string*
+    - **source_networks**: *array*
       - items: *string*
     - **source_ranges**: *array*
       - items: *string*
